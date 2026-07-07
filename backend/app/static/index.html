@@ -470,9 +470,10 @@ function applyLiveData(d) {
 
   if (d.ch && d.ch.length === 4) {
     d.ch.forEach((c, i) => {
-      // If user just toggled this channel, don't let stale ESP32 data flip it back
-      if (Date.now() > pendingToggle[i]) {
+      const expected = channels[i].on;
+      if (Date.now() > pendingToggle[i] || (c.on === 1) === expected) {
         channels[i].on = c.on === 1;
+        pendingToggle[i] = 0; // clear lock once confirmed
       }
       channels[i].shedding = c.shed === 1;
       channels[i].current  = c.i   ?? 0;
